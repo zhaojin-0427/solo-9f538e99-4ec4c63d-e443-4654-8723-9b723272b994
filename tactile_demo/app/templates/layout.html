@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}摆法登记{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>网格尺寸</h2>
+  <form method="post" class="inline">
+    <input type="hidden" name="resize" value="1">
+    <label>行 <input type="number" name="rows" min="1" max="8" value="{{ settings.rows }}" style="width:70px"></label>
+    <label>列 <input type="number" name="cols" min="1" max="8" value="{{ settings.cols }}" style="width:70px"></label>
+    <button type="submit">调整尺寸</button>
+    <span class="hint">缩小尺寸会删除范围外的格位登记</span>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>逐块登记摆法（每次顺时针转 90°）</h2>
+  <p class="hint">箭头表示方块当前朝向（0=定义原向，1/2/3=顺时针转过的 90° 次数）。核查未结束也可随时调整。</p>
+  <div class="grid-board" style="grid-template-columns: repeat({{ settings.cols }}, minmax(220px, 1fr));">
+    {% for r in range(settings.rows) %}
+      {% for c in range(settings.cols) %}
+        {% set cell = cells.get((r, c)) %}
+        <div class="cell {{ 'empty' if not cell }}">
+          <div class="cell-title">格 ({{ r }},{{ c }})</div>
+          {% if cell %}
+            {% set b = blocks | selectattr('id','equalto',cell.block_id) | first %}
+            <div class="cell-meta">方块 <b>{{ cell.block_id }}</b>
+              {{ b.label if b else '（定义已缺失）' }}</div>
+            <div class="cell-meta">朝向 {{ cell.rotation }}×90°
+              <span class="rot-arrow rot-{{ cell.rotation }}">➤</span></div>
+            {% if b %}
+            <div class="connector-map">{% set rot = cell.rotation %}
+{% for edge in ['N','E','S','W'] %}{{ edge }}:
+{%- for s in range(b.slots_per_edge) -%}
+{%- set hits = b.connectors | selectattr('edge','equalto', edge) | selectattr('slot','equalto', s) | list -%}
+{{ '●' if hits else '·' }}{% endfor %}
+{% endfor %}</div>
+            {% endif %}
+          {% endif %}
+          <form method="post" action="{{ url_for('layout_page') }}">
+            <input type="hidden" name="assign" value="1">
+            <input type="hidden" name="row" value="{{ r }}">
+            <input type="hidden" name="col" value="{{ c }}">
+            <select name="block_id">
+              <option value="">（清空）</option>
+              {% for b in blocks %}
+              <option value="{{ b.id }}" {{ 'selected' if cell and cell.block_id == b.id }}>
+                {{ b.id }} · {{ b.label }}</option>
+              {% endfor %}
+            </select>
+            <select name="rotation">
+              {% for k in range(4) %}
+              <option value="{{ k }}" {{ 'selected' if cell and cell.rotation == k }}>
+                朝向 {{ k }}（{{ k * 90 }}°）</option>
+              {% endfor %}
+            </select>
+            <button class="btn-small" type="submit">登记</button>
+          </form>
+          <form method="post" action="{{ url_for('layout_rotate') }}" class="inline">
+            <input type="hidden" name="row" value="{{ r }}">
+            <input type="hidden" name="col" value="{{ c }}">
+            <button class="btn-small btn-warn" type="submit">↻ 转 90°</button>
+          </form>
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

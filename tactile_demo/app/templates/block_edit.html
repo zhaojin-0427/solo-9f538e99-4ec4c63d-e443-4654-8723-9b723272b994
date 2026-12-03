@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ '录入方块' if is_new else '编辑方块 ' + block.id }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>{{ '录入新方块' if is_new else '编辑方块 ' + block.id }}</h2>
+  <form method="post" id="block-form">
+    <div class="field">
+      <label>方块代号（唯一，如 A）</label><br>
+      <input name="block_id" value="{{ block.id }}" {{ 'readonly' if not is_new }} required>
+    </div>
+    <div class="field">
+      <label>方块名称</label><br>
+      <input name="label" value="{{ block.label }}" required size="30">
+    </div>
+    <div class="field">
+      <label>每边槽位数（1..9）</label><br>
+      <input type="number" name="slots_per_edge" id="slots" min="1" max="9"
+             value="{{ block.slots_per_edge }}" required>
+      <span class="hint">改动槽位数后勾选区会重建，请先填好再勾接点</span>
+    </div>
+
+    <h3>各边接点（勾选存在接点的格号）</h3>
+    <div class="checkbox-grid" id="conn-grid">
+      {% for edge in ['N','E','S','W'] %}
+        {% for s in range(block.slots_per_edge) %}
+          <label><input type="checkbox" name="conn_{{ edge }}_{{ s }}"
+            {% if (edge, s) in block.connectors %}checked{% endif %}>
+            {{ edge }}{{ s }}</label>
+        {% endfor %}
+      {% endfor %}
+    </div>
+
+    <h3>块内地点</h3>
+    <div id="loc-list">
+      {% for code, label in block.locations %}
+      <div class="loc-row">
+        <input name="loc_code" value="{{ code }}" placeholder="地点代号，如 L1">
+        <input name="loc_label" value="{{ label }}" placeholder="地点名称">
+        <button type="button" class="btn-small btn-danger" onclick="this.parentElement.remove()">删</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn-small btn-secondary" onclick="addLoc()">+ 添加地点</button>
+
+    <h3>块内凸线（两端：接点填 边+槽，如 E0；地点填地点代号）</h3>
+    <div id="line-list">
+      {% for line in block.lines %}
+      <div class="line-row">
+        <input name="line_label" value="{{ line[0] }}" placeholder="凸线代号">
+        <select name="line_ep1_kind">
+          <option value="connector" {{ 'selected' if line[1][0]=='connector' }}>接点</option>
+          <option value="location" {{ 'selected' if line[1][0]=='location' }}>地点</option>
+        </select>
+        <input name="line_ep1_ref" value="{{ line[1][1] }}" placeholder="如 E0 或 L1">
+        <select name="line_ep2_kind">
+          <option value="connector" {{ 'selected' if line[2][0]=='connector' }}>接点</option>
+          <option value="location" {{ 'selected' if line[2][0]=='location' }}>地点</option>
+        </select>
+        <input name="line_ep2_ref" value="{{ line[2][1] }}" placeholder="如 S2 或 L2">
+        <button type="button" class="btn-small btn-danger" onclick="this.parentElement.remove()">删</button>
+      </div>
+      {% endfor %}
+    </div>
+    <p>
+      <button type="button" class="btn-small btn-secondary" onclick="addLine()">+ 添加凸线</button>
+    </p>
+
+    <p>
+      <button type="submit">保存</button>
+      <a class="btn btn-secondary" href="{{ url_for('blocks_page') }}">取消</a>
+    </p>
+  </form>
+</div>
+
+<script>
+const EDGES = ['N','E','S','W'];
+function rebuildConnectors() {
+  const n = parseInt(document.getElementById('slots').value, 10) || 1;
+  const grid = document.getElementById('conn-grid');
+  grid.innerHTML = '';
+  EDGES.forEach(edge => {
+    for (let s = 0; s < n; s++) {
+      const lab = document.createElement('label');
+      lab.innerHTML = `<input type="checkbox" name="conn_${edge}_${s}"> ${edge}${s}`;
+      grid.appendChild(lab);
+    }
+  });
+}
+document.getElementById('slots').addEventListener('change', rebuildConnectors);
+
+function addLoc() {
+  const div = document.createElement('div');
+  div.className = 'loc-row';
+  div.innerHTML = `<input name="loc_code" placeholder="地点代号，如 L1">
+    <input name="loc_label" placeholder="地点名称">
+    <button type="button" class="btn-small btn-danger" onclick="this.parentElement.remove()">删</button>`;
+  document.getElementById('loc-list').appendChild(div);
+}
+function addLine() {
+  const div = document.createElement('div');
+  div.className = 'line-row';
+  div.innerHTML = `<input name="line_label" placeholder="凸线代号">
+    <select name="line_ep1_kind"><option value="connector">接点</option><option value="location">地点</option></select>
+    <input name="line_ep1_ref" placeholder="如 E0 或 L1">
+    <select name="line_ep2_kind"><option value="connector">接点</option><option value="location">地点</option></select>
+    <input name="line_ep2_ref" placeholder="如 S2 或 L2">
+    <button type="button" class="btn-small btn-danger" onclick="this.parentElement.remove()">删</button>`;
+  document.getElementById('line-list').appendChild(div);
+}
+</script>
+{% endblock %}

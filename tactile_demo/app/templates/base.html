@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}触摸导览图验收{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>可拼接触摸导览图 · 验收系统</h1>
+  <nav>
+    <a href="{{ url_for('index') }}">总览</a>
+    <a href="{{ url_for('blocks_page') }}">方块建模</a>
+    <a href="{{ url_for('groups_page') }}">互通要求</a>
+    <a href="{{ url_for('layout_page') }}">摆法登记</a>
+    <a href="{{ url_for('check_page') }}">核查</a>
+    <a href="{{ url_for('certificates_page') }}">验收单</a>
+  </nav>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>演示系统 · Flask + SQLite · 朝向按顺时针 90° 步进登记</footer>
+</body>
+</html>

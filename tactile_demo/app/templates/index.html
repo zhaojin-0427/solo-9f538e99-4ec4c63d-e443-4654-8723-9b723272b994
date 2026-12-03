@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}总览 · 触摸导览图验收{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>当前核查结论</h2>
+  <div class="card-row">
+    <div class="card">
+      <div class="num">
+        {% if result.passed %}<span class="badge badge-ok">通过</span>
+        {% else %}<span class="badge badge-err">未通过</span>{% endif %}
+      </div>
+      <div class="muted">按当前摆法实时核查</div>
+    </div>
+    <div class="card"><div class="num">{{ result.error_count }}</div><div class="muted">错误（接不上 / 漏接 / 串接）</div></div>
+    <div class="card"><div class="num">{{ result.warning_count }}</div><div class="muted">边界悬空提示</div></div>
+    <div class="card">
+      <div class="num">
+        <span class="badge {% if settings.check_open %}badge-warn{% else %}badge-gray{% endif %}">
+          核查{{ '进行中' if settings.check_open else '未开始' }}</span>
+      </div>
+      <div class="muted">核查中仍可登记朝向</div>
+    </div>
+  </div>
+  <p style="margin-top:14px">
+    <a class="btn" href="{{ url_for('check_page') }}">前往核查</a>
+    <a class="btn btn-secondary" href="{{ url_for('layout_page') }}">登记摆法 / 转朝向</a>
+    <form class="inline" method="post" action="{{ url_for('certificate_create') }}">
+      <input type="hidden" name="note" value="总览页签发">
+      <button class="{% if result.passed %}{% else %}btn-danger{% endif %}"
+              onclick="return confirm('将按当前入账摆法留存快照并出单，确认？')">
+        {{ '签发验收单' if result.passed else '退回并留存问题单' }}
+      </button>
+    </form>
+  </p>
+</div>
+
+<div class="panel">
+  <h2>网格摆法（{{ settings.rows }} 行 × {{ settings.cols }} 列）</h2>
+  <div class="grid-board" style="grid-template-columns: repeat({{ settings.cols }}, minmax(160px, 1fr));">
+    {% for r in range(settings.rows) %}
+      {% for c in range(settings.cols) %}
+        {% set cell = cells.get((r, c)) %}
+        <div class="cell {{ 'empty' if not cell }}">
+          <div class="cell-title">格 ({{ r }},{{ c }})</div>
+          {% if cell %}
+            {% set b = blocks | selectattr('id','equalto',cell.block_id) | first %}
+            <div class="cell-meta">方块 <b>{{ cell.block_id }}</b>
+              {{ b.label if b else '（定义缺失）' }}</div>
+            <div class="cell-meta">朝向：{{ cell.rotation }} × 90°
+              <span class="rot-arrow rot-{{ cell.rotation }}">➤</span></div>
+          {% else %}
+            <div class="muted">未铺方块</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  <h2>地点实际连通分量</h2>
+  {% if result.components %}
+    <ol>
+      {% for comp in result.components %}
+        <li>{{ comp | join('　⇄　') }}</li>
+      {% endfor %}
+    </ol>
+  {% else %}<p class="muted">暂无可识别的地点。</p>{% endif %}
+</div>
+
+<div class="panel">
+  <h2>最近验收单</h2>
+  {% if certs %}
+  <table>
+    <tr><th>单号</th><th>结论</th><th>错误</th><th>提示</th><th>时间</th><th></th></tr>
+    {% for cert in certs %}
+    <tr>
+      <td>#{{ cert.id }}</td>
+      <td><span class="badge {{ 'badge-ok' if cert.result == 'issued' else 'badge-err' }}">
+        {{ '签发' if cert.result == 'issued' else '退回' }}</span></td>
+      <td>{{ cert.error_count }}</td><td>{{ cert.warning_count }}</td>
+      <td>{{ cert.created_at }}</td>
+      <td><a class="btn btn-small btn-secondary"
+            href="{{ url_for('certificate_detail', cert_id=cert.id) }}">查看当时摆法</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">尚无验收单。</p>{% endif %}
+</div>
+{% endblock %}

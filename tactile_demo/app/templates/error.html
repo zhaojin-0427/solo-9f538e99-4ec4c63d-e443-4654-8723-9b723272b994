@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}出错了{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>请求出错</h2>
+  <p>{{ message }}</p>
+  <a class="btn btn-secondary" href="{{ url_for('index') }}">返回总览</a>
+</div>
+{% endblock %}

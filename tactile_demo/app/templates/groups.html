@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}互通要求{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>应互通地点组</h2>
+  <p class="hint">同组地点必须经凸线互相连通；不同组若被串到同一连通分量，核查时报“串接”。</p>
+  <table>
+    <tr><th>组名</th><th>成员（块代号@地点代号）</th><th></th></tr>
+    {% for g in groups %}
+    <tr>
+      <td>{{ g.name }}</td>
+      <td>{% for m in g.members %}<span class="tag">{{ m }}</span> {% endfor %}</td>
+      <td>
+        <form class="inline" method="post"
+              action="{{ url_for('group_delete', group_id=g.id) }}"
+              onsubmit="return confirm('删除该要求组？')">
+          <button class="btn-small btn-danger">删</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="3" class="muted">尚未登记要求组。</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="panel">
+  <h2>{{ '新增 / 覆盖' }}要求组</h2>
+  <form method="post">
+    <div class="field">
+      <label>组名（同名保存即覆盖）</label><br>
+      <input name="name" required size="30" placeholder="如 G1 入口-电梯厅">
+    </div>
+    <div class="field">
+      <label>成员，空格或换行分隔</label><br>
+      <textarea name="members" rows="3" cols="50" placeholder="A@L1 B@L1"></textarea>
+    </div>
+    <button type="submit">保存要求组</button>
+  </form>
+  <h3>现有地点速查</h3>
+  <table>
+    <tr><th>方块</th><th>地点</th></tr>
+    {% for b in blocks %}
+      {% if b.locations | length == 0 %}
+        <tr><td>{{ b.id }}</td><td class="muted">无地点</td></tr>
+      {% endif %}
+      {% for loc in b.locations %}
+      <tr><td>{{ b.id }} · {{ b.label }}</td>
+        <td><span class="tag">{{ b.id }}@{{ loc.loc_code }}</span> {{ loc.label }}</td></tr>
+      {% endfor %}
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}方块 {{ block.id }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>{{ block.id }} · {{ block.label }}</h2>
+  <p>每边槽位数：<b>{{ block.slots_per_edge }}</b>（槽号自该面外侧左起 0..{{ block.slots_per_edge - 1 }}）</p>
+
+  <h3>各边接点格号</h3>
+  <table>
+    <tr><th>边</th>{% for s in range(block.slots_per_edge) %}<th>槽 {{ s }}</th>{% endfor %}</tr>
+    {% for edge in ['N','E','S','W'] %}
+    <tr>
+      <td><b>{{ edge }}</b></td>
+      {% for s in range(block.slots_per_edge) %}
+        {% set hit = block.connectors | selectattr('edge','equalto',edge) | selectattr('slot','equalto',s) | list %}
+        <td>{% if hit %}<span class="badge badge-info">接点 #{{ hit[0].id }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h3>块内地点</h3>
+  <table>
+    <tr><th>地点代号</th><th>名称</th></tr>
+    {% for loc in block.locations %}
+    <tr><td><span class="tag">{{ loc.loc_code }}</span></td><td>{{ loc.label }}</td></tr>
+    {% else %}<tr><td colspan="2" class="muted">无地点</td></tr>{% endfor %}
+  </table>
+
+  <h3>块内凸线（两端为接点或地点）</h3>
+  <table>
+    <tr><th>凸线</th><th>端点 1</th><th>端点 2</th></tr>
+    {% for line in block.lines %}
+    <tr>
+      <td><b>{{ line.label }}</b></td>
+      <td>{{ line.endpoint1_kind }} · <span class="tag">{{ line.endpoint1_ref }}</span></td>
+      <td>{{ line.endpoint2_kind }} · <span class="tag">{{ line.endpoint2_ref }}</span></td>
+    </tr>
+    {% else %}<tr><td colspan="3" class="muted">无凸线</td></tr>{% endfor %}
+  </table>
+
+  <p style="margin-top:14px">
+    <a class="btn btn-secondary" href="{{ url_for('block_edit', block_id=block.id) }}">编辑</a>
+    <a class="btn btn-secondary" href="{{ url_for('blocks_page') }}">返回列表</a>
+    <form class="inline" method="post"
+          action="{{ url_for('block_delete', block_id=block.id) }}"
+          onsubmit="return confirm('删除方块将同时清空已登记格位，确认？')">
+      <button class="btn-danger">删除</button>
+    </form>
+  </p>
+</div>
+{% endblock %}

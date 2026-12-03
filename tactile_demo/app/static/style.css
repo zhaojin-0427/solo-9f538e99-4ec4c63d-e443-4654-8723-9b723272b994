@@ -1,0 +1,102 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
+    "Helvetica Neue", Arial, sans-serif;
+  color: #1f2933; background: #f5f7fa; line-height: 1.55;
+}
+header {
+  background: #103a5c; color: #fff; padding: 14px 24px 0;
+}
+header h1 { margin: 0 0 10px; font-size: 20px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav a {
+  color: #cfe3f5; text-decoration: none; padding: 8px 14px;
+  border-radius: 6px 6px 0 0;
+}
+nav a:hover { background: #1d5683; color: #fff; }
+main { max-width: 1180px; margin: 22px auto; padding: 0 20px; }
+footer { text-align: center; color: #7b8794; font-size: 12px; padding: 26px; }
+h2 { font-size: 18px; border-left: 4px solid #2b6cb0; padding-left: 10px; }
+h3 { font-size: 15px; margin: 18px 0 8px; }
+a { color: #2b6cb0; }
+
+.panel {
+  background: #fff; border: 1px solid #e1e7ef; border-radius: 10px;
+  padding: 18px 20px; margin-bottom: 18px;
+}
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { border: 1px solid #d9e0ea; padding: 7px 10px; text-align: left;
+  vertical-align: top; }
+th { background: #eef3f9; }
+tr:nth-child(td) { background: #fbfcfe; }
+
+.btn, button {
+  display: inline-block; border: 1px solid #2b6cb0; background: #2b6cb0;
+  color: #fff; padding: 7px 15px; border-radius: 6px; cursor: pointer;
+  font-size: 13.5px; text-decoration: none;
+}
+.btn-secondary { background: #fff; color: #2b6cb0; }
+.btn-danger { background: #c53030; border-color: #c53030; }
+.btn-warn { background: #b7791f; border-color: #b7791f; }
+.btn-small { padding: 3px 10px; font-size: 12px; }
+button:hover, .btn:hover { opacity: .9; }
+
+form.inline { display: inline; }
+input, select, textarea {
+  padding: 6px 9px; border: 1px solid #b8c2cc; border-radius: 5px;
+  font-size: 13.5px; font-family: inherit;
+}
+label { font-size: 13px; color: #52606d; }
+.field { margin-bottom: 10px; }
+.hint { color: #7b8794; font-size: 12px; }
+
+.flash { padding: 9px 14px; border-radius: 6px; margin-bottom: 8px; font-size: 13.5px; }
+.flash-ok { background: #e6fffa; border: 1px solid #81e6d9; color: #234e52; }
+.flash-error { background: #fff5f5; border: 1px solid #feb2b2; color: #742a2a; }
+
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; }
+.badge-ok { background: #c6f6d5; color: #22543d; }
+.badge-err { background: #fed7d7; color: #742a2a; }
+.badge-warn { background: #feebc8; color: #7b341e; }
+.badge-info { background: #bee3f8; color: #2a4365; }
+.badge-gray { background: #e2e8f0; color: #4a5568; }
+
+/* 网格摆法 */
+.grid-board { display: grid; gap: 10px; margin: 12px 0; }
+.cell {
+  border: 2px solid #9aa8b8; border-radius: 10px; background: #fff;
+  min-height: 150px; padding: 10px; position: relative;
+}
+.cell.empty { background: #f0f3f7; border-style: dashed; }
+.cell-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.cell-meta { font-size: 12.5px; color: #52606d; }
+.rot-arrow { font-size: 22px; color: #2b6cb0; }
+.rot-0 { transform: rotate(0deg); }
+.rot-1 { transform: rotate(90deg); }
+.rot-2 { transform: rotate(180deg); }
+.rot-3 { transform: rotate(270deg); }
+.cell form { margin-top: 8px; }
+.connector-map { font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12px; background: #f7fafc; border: 1px solid #e2e8f0;
+  border-radius: 6px; padding: 6px 8px; white-space: pre; margin-top: 6px; }
+
+.checklist { font-size: 13.5px; }
+.checklist li { margin-bottom: 6px; }
+.problem-error { color: #9b2c2c; }
+.problem-warning { color: #975a16; }
+.muted { color: #7b8794; }
+.tag { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px;
+  background: #edf2f7; border-radius: 4px; padding: 1px 6px; }
+pre.json { background: #1a2733; color: #d6e2ee; padding: 14px; border-radius: 8px;
+  font-size: 12px; overflow: auto; max-height: 420px; }
+.card-row { display: flex; gap: 14px; flex-wrap: wrap; }
+.card { flex: 1 1 220px; background: #fff; border: 1px solid #e1e7ef;
+  border-radius: 10px; padding: 14px 16px; }
+.card .num { font-size: 26px; font-weight: 700; }
+.checkbox-grid { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 12px;
+  align-items: center; }
+.line-row { display: grid; grid-template-columns: 90px 70px 1fr 70px 1fr 44px; gap: 8px;
+  margin-bottom: 6px; align-items: center; }
+.loc-row { display: grid; grid-template-columns: 120px 1fr auto; gap: 8px;
+  margin-bottom: 6px; align-items: center; }

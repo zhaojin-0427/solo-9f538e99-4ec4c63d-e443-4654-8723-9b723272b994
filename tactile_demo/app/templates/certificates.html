@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}验收单{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>验收单台账</h2>
+  <table>
+    <tr><th>单号</th><th>结论</th><th>错误数</th><th>提示数</th><th>备注</th>
+      <th>入账时间</th><th>操作</th></tr>
+    {% for c in certs %}
+    <tr>
+      <td>#{{ c.id }}</td>
+      <td><span class="badge {{ 'badge-ok' if c.result == 'issued' else 'badge-err' }}">
+        {{ '已签发' if c.result == 'issued' else '已退回' }}</span></td>
+      <td>{{ c.error_count }}</td>
+      <td>{{ c.warning_count }}</td>
+      <td>{{ c.note or '—' }}</td>
+      <td>{{ c.created_at }}</td>
+      <td><a class="btn btn-small btn-secondary"
+            href="{{ url_for('certificate_detail', cert_id=c.id) }}">查看当时摆法</a></td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="muted">尚无单据</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

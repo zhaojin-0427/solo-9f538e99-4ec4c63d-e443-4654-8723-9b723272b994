@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}核查{% endblock %}
+{% block content %}
+<div class="panel">
+  <h2>核查状态</h2>
+  <p>
+    当前：
+    <span class="badge {% if settings.check_open %}badge-warn{% else %}badge-gray{% endif %}">
+      {{ '核查进行中' if settings.check_open else '核查未开始 / 已关闭' }}</span>
+  </p>
+  <form method="post" class="inline">
+    <button name="action" value="open" class="btn-warn">开始 / 继续核查</button>
+  </form>
+  <form method="post" class="inline">
+    <button name="action" value="close" class="btn-secondary">结束核查</button>
+  </form>
+  <span class="hint">核查中依旧可以到「摆法登记」逐块转朝向，本页结论随摆法实时重算。</span>
+</div>
+
+<div class="panel">
+  <h2>核查结论（按当前摆法实时计算）</h2>
+  <p>
+    {% if result.passed %}
+      <span class="badge badge-ok">全部接缝对齐，地点连通关系与要求一致</span>
+    {% else %}
+      <span class="badge badge-err">未通过：{{ result.error_count }} 个错误</span>
+    {% endif %}
+    {% if result.warning_count %}
+      <span class="badge badge-warn">{{ result.warning_count }} 条边界悬空提示</span>
+    {% endif %}
+  </p>
+
+  <h3>一、接不上的凸线（接缝接点对不齐）</h3>
+  <ul class="checklist">
+    {% for p in result.problems if p.type in ('seam_mismatch','missing_block') %}
+      <li class="problem-error">✗ {{ p.message }}</li>
+    {% else %}<li class="muted">无</li>{% endfor %}
+  </ul>
+
+  <h3>二、地点漏接（同组未互通）</h3>
+  <ul class="checklist">
+    {% for p in result.problems if p.type in ('missing_connection','location_unpaved') %}
+      <li class="problem-error">✗ {{ p.message }}</li>
+    {% else %}<li class="muted">无</li>{% endfor %}
+  </ul>
+
+  <h3>三、地点串接（不同要求组被接通）</h3>
+  <ul class="checklist">
+    {% for p in result.problems if p.type == 'cross_connection' %}
+      <li class="problem-error">✗ {{ p.message }}</li>
+    {% else %}<li class="muted">无</li>{% endfor %}
+  </ul>
+
+  <h3>四、边界 / 未铺邻格悬空提示</h3>
+  <ul class="checklist">
+    {% for w in result.warnings %}
+      <li class="problem-warning">△ {{ w.message }}</li>
+    {% else %}<li class="muted">无</li>{% endfor %}
+  </ul>
+</div>
+
+<div class="panel">
+  <h2>地点实际连通分量（实测路径）</h2>
+  <ol>
+    {% for comp in result.components %}
+      <li>{{ comp | join('　⇄　') }}</li>
+    {% else %}<li class="muted">暂无</li>{% endfor %}
+  </ol>
+</div>
+
+<div class="panel">
+  <h2>接缝对照明细</h2>
+  <table>
+    <tr><th>接缝位置</th><th>槽号</th><th>状态</th></tr>
+    {% for s in result.seams %}
+    <tr>
+      <td><span class="tag">{{ s.pos }}</span></td>
+      <td>{{ s.slot }}</td>
+      <td><span class="badge {{ 'badge-ok' if s.status == 'aligned'
+        else 'badge-err' if s.status == 'mismatch' else 'badge-warn' }}">
+        {{ '对齐' if s.status == 'aligned'
+           else '对不齐' if s.status == 'mismatch' else '悬空' }}</span></td>
+    </tr>
+    {% else %}<tr><td colspan="3" class="muted">暂无接缝（只铺了一块或未铺）</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="panel">
+  <h2>出单（按入账时摆法快照判断）</h2>
+  <form method="post" action="{{ url_for('certificate_create') }}">
+    <div class="field">
+      <label>备注</label><br>
+      <input name="note" size="50" placeholder="可选：验收批次、责任人等">
+    </div>
+    {% if result.passed %}
+      <button>签发验收单</button>
+    {% else %}
+      <button class="btn-danger">退回并留存问题单</button>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

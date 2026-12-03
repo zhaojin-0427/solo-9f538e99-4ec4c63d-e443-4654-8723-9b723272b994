@@ -1,0 +1,16 @@
+services:
+  tactile-demo:
+    build: .
+    image: tactile-guide-acceptance:demo
+    container_name: tactile-guide-demo
+    ports:
+      - "8000:8000"
+    volumes:
+      - tactile-data:/data
+    environment:
+      TACTILE_DB: /data/tactile.db
+      TACTILE_SECRET: compose-demo-secret
+    restart: unless-stopped
+
+volumes:
+  tactile-data:

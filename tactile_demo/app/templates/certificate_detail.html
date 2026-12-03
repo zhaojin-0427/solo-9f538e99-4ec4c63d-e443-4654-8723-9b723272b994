@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}验收单 #{{ cert.id }}{% endblock %}
+{% block content %}
+{% set snap = cert.snapshot %}
+<div class="panel">
+  <h2>验收单 #{{ cert.id }}
+    <span class="badge {{ 'badge-ok' if cert.result == 'issued' else 'badge-err' }}">
+      {{ '已签发' if cert.result == 'issued' else '已退回' }}</span>
+  </h2>
+  <p>
+    入账时间：{{ cert.created_at }} ｜ 错误 {{ cert.error_count }} 条 ｜
+    提示 {{ cert.warning_count }} 条 ｜ 备注：{{ cert.note or '—' }}
+  </p>
+  {% if cert.result == 'rejected' %}
+  <h3>退回指出的问题</h3>
+  <ul class="checklist">
+    {% for p in cert.problems %}
+      <li class="problem-error">✗ [{{ p.type }}] {{ p.message }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="badge badge-ok">签发条件满足：所有接缝对齐，且地点间连通关系与要求一致。</p>
+  {% endif %}
+  {% if cert.warnings_json %}
+  <h3>悬空提示（不影响签发）</h3>
+  <ul class="checklist">
+    {% for w in cert.warnings_json %}<li class="problem-warning">△ {{ w.message }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h2>入账时的摆法快照（{{ snap.rows }} 行 × {{ snap.cols }} 列）</h2>
+  <div class="grid-board" style="grid-template-columns: repeat({{ snap.cols }}, minmax(180px, 1fr));">
+    {% for r in range(snap.rows) %}
+      {% for c in range(snap.cols) %}
+        {% set key = r ~ ',' ~ c %}
+        {% set cell = snap.cells.get(key) %}
+        <div class="cell {{ 'empty' if not cell }}">
+          <div class="cell-title">格 ({{ r }},{{ c }})</div>
+          {% if cell %}
+            {% set b = snap.blocks.get(cell.block_id) %}
+            <div class="cell-meta">方块 <b>{{ cell.block_id }}</b>
+              {{ b.label if b else '（定义缺失）' }}</div>
+            <div class="cell-meta">朝向 {{ cell.rotation }}×90°
+              <span class="rot-arrow rot-{{ cell.rotation }}">➤</span></div>
+            {% if b %}
+            <div class="connector-map">{% for edge in ['N','E','S','W'] %}{{ edge }}:
+{%- for s in range(b.slots_per_edge) -%}
+{%- set hits = b.connectors | selectattr('edge','equalto', edge) | selectattr('slot','equalto', s) | list -%}
+{{ '●' if hits else '·' }}{% endfor %}
+{% endfor %}</div>
+            {% endif %}
+          {% else %}<div class="muted">当时未铺</div>{% endif %}
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+
+  <h3>入账时实测连通分量</h3>
+  <ol>
+    {% for comp in cert.components %}<li>{{ comp | join('　⇄　') }}</li>
+    {% else %}<li class="muted">无</li>{% endfor %}
+  </ol>
+
+  <h3>快照内要求组</h3>
+  <table>
+    <tr><th>组名</th><th>成员</th></tr>
+    {% for g in snap.groups %}
+    <tr><td>{{ g.name }}</td>
+      <td>{% for m in g.members %}<span class="tag">{{ m }}</span> {% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="panel">
+  <h2>用快照重算核查</h2>
+  <p class="hint">验收单保存的是入账瞬间的数据；点击后用同一快照重新跑一遍引擎，验证结论可复现。</p>
+  {% if recheck %}
+    <p>重算结果：
+      <span class="badge {{ 'badge-ok' if recheck.passed else 'badge-err' }}">
+        {{ '通过' if recheck.passed else '未通过' }}</span>
+      错误 {{ recheck.error_count }} 条，提示 {{ recheck.warning_count }} 条。</p>
+    <ul class="checklist">
+      {% for p in recheck.problems %}<li class="problem-error">✗ {{ p.message }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <a class="btn btn-secondary"
+       href="{{ url_for('certificate_detail', cert_id=cert.id, recompute=1) }}">
+      用快照重算一遍</a>
+  {% endif %}
+  <p><a class="btn btn-secondary" href="{{ url_for('certificates_page') }}">返回台账</a></p>
+</div>
+
+<details class="panel">
+  <summary>原始快照 JSON</summary>
+  <pre class="json">{{ cert.snapshot | tojson(indent=2) }}</pre>
+</details>
+{% endblock %}
